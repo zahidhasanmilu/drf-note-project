@@ -1,0 +1,20 @@
+from django.db import models
+from django.contrib.auth.models import User
+from django.utils.text import slugify
+
+# Create your models here.
+class Category(models.Model):
+    title = models.CharField(max_length=100)
+    slug = models.SlugField(max_length=100, unique=True)
+    
+    def __str__(self):
+        return self.title
+    
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            self.slug = slugify(self.title)
+        else:
+            old = Category.objects.get(slug=self.slug)
+            if old.title != self.title:
+                self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
